@@ -1,0 +1,4 @@
+cluster,records,average_income,average_expenses,average_savings,silhouette_score
+0,889,417463.23,310918.34,49689.97,0.1112
+1,640,356948.13,252776.81,51579.21,0.1112
+2,871,423015.24,225253.58,116680.32,0.1112
