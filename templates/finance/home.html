@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}FinTrack — Intelligent Financial Management &amp; Prediction{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>FinTrack</h1>
+    <p>An Intelligent Financial Management and Prediction System combining personal finance tracking with Linear Regression expense forecasting and K-Means spending-pattern analysis.</p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a href="{% url 'finance:register' %}" class="btn btn-teal">Get Started</a>
+      <a href="{% url 'finance:login' %}" class="btn btn-outline">Sign In</a>
+      <form method="post" action="{% url 'finance:demo_login' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Try Demo Account</button>
+      </form>
+    </div>
+  </div>
+  <div class="card" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.18);color:#ffffff;">
+    <div class="kpi-label" style="color:#93c5fd;">System Capabilities</div>
+    <ul style="margin:0.65rem 0 0;padding-left:1.2rem;line-height:1.85;color:#e2e8f0;">
+      <li>Track income, expenses, savings goals &amp; loans</li>
+      <li>Forecast next-month expenses via Linear Regression</li>
+      <li>Identify spending-pattern clusters via K-Means</li>
+      <li>Rule-based budgeting recommendations</li>
+    </ul>
+  </div>
+</section>
+
+<section class="grid grid-3">
+  <div class="card card-accent-blue">
+    <h3>Transaction &amp; Goal Tracking</h3>
+    <p style="color:var(--muted);margin:0;">Record and categorize income and expenses across 8 spending categories, monitor savings goals, and track loan repayments in one dashboard.</p>
+  </div>
+  <div class="card card-accent-teal">
+    <h3>ML Expense Prediction</h3>
+    <p style="color:var(--muted);margin:0;">Uses a trained Scikit-learn Linear Regression pipeline to estimate next month&rsquo;s expected expenditure from your historical records.</p>
+  </div>
+  <div class="card card-accent-amber">
+    <h3>Spending Pattern Clustering</h3>
+    <p style="color:var(--muted);margin:0;">Applies K-Means clustering on 11 financial ratios to characterize your spending behaviour and deliver tailored budgeting rules.</p>
+  </div>
+</section>
+{% endblock %}

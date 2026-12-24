@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FinTrack — Intelligent Financial Management{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/fintrack.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="{% if user.is_authenticated %}{% url 'finance:dashboard' %}{% else %}{% url 'finance:home' %}{% endif %}" class="brand">
+      <span class="brand-dot"></span>
+      <span>FinTrack</span>
+    </a>
+    <nav class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'finance:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'finance:transactions' %}" class="{% if 'transaction' in request.resolver_match.url_name %}active{% endif %}">Transactions</a>
+        <a href="{% url 'finance:savings_loans' %}" class="{% if request.resolver_match.url_name == 'savings_loans' %}active{% endif %}">Savings &amp; Loans</a>
+        <a href="{% url 'finance:predictions' %}" class="{% if request.resolver_match.url_name == 'predictions' %}active{% endif %}">ML Insights</a>
+        <a href="{% url 'finance:reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">Reports</a>
+        <a href="{% url 'finance:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a>
+        <form method="post" action="{% url 'finance:logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="nav-btn">Sign Out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'finance:home' %}">Home</a>
+        <a href="{% url 'finance:login' %}">Sign In</a>
+        <a href="{% url 'finance:register' %}">Create Account</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    FinTrack — An Intelligent Financial Management and Prediction System &middot; Linear Regression &amp; K-Means Analytics
+  </footer>
+
+  <script src="{% static 'js/fintrack.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+{
+  "dataset": {
+    "rows": 2400,
+    "users": 100,
+    "months_per_user": 24,
+    "missing_total": 0,
+    "duplicates": 0,
+    "summary_stats": {
+      "income": {
+        "mean": 403340.79,
+        "std": 148189.2,
+        "min": 130160.0,
+        "median": 396437.0,
+        "max": 699488.0
+      },
+      "total_expenses": {
+        "mean": 264324.76,
+        "std": 108998.31,
+        "min": 71830.0,
+        "median": 247062.0,
+        "max": 569804.0
+      },
+      "loan_repayment": {
+        "mean": 24274.24,
+        "std": 17481.17,
+        "min": 9.0,
+        "median": 21150.5,
+        "max": 80243.0
+      },
+      "savings": {
+        "mean": 74505.68,
+        "std": 49938.38,
+        "min": 0.0,
+        "median": 61801.5,
+        "max": 303877.0
+      },
+      "next_month_expenses": {
+        "mean": 265008.41,
+        "std": 109123.22,
+        "min": 71830.0,
+        "median": 248298.5,
+        "max": 569804.0
+      }
+    }
+  },
+  "regression": {
+    "train_n": 1800,
+    "test_n": 600,
+    "metrics": {
+      "Mean Baseline": {
+        "MAE": 90645.61,
+        "MSE": 12389192698.71,
+        "RMSE": 111306.75,
+        "R2": -0.0049,
+        "MAPE_pct": 41.38,
+        "mae_ci": [
+          85573.48,
+          96082.76
+        ],
+        "rmse_ci": [
+          106110.83,
+          116720.8
+        ],
+        "r2_ci": [
+          -0.0219,
+          -0.0
+        ]
+      },
+      "Naive Persistence Baseline": {
+        "MAE": 20686.15,
+        "MSE": 767942105.43,
+        "RMSE": 27711.77,
+        "R2": 0.9377,
+        "MAPE_pct": 7.91,
+        "mae_ci": [
+          19232.2,
+          22219.89
+        ],
+        "rmse_ci": [
+          25619.65,
+          29691.94
+        ],
+        "r2_ci": [
+          0.9274,
+          0.9471
+        ]
+      },
+      "Ridge Regression (alpha=1.0)": {
+        "MAE": 20217.73,
+        "MSE": 738520703.95,
+        "RMSE": 27175.74,
+        "R2": 0.9401,
+        "MAPE_pct": 7.72,
+        "mae_ci": [
+          18788.88,
+          21753.54
+        ],
+        "rmse_ci": [
+          25199.9,
+          29106.05
+        ],
+        "r2_ci": [
+          0.9302,
+          0.9487
+        ]
+      },
+      "Linear Regression (Proposed)": {
+        "MAE": 20222.96,
+        "MSE": 738401294.76,
+        "RMSE": 27173.54,
+        "R2": 0.9401,
+        "MAPE_pct": 7.72,
+        "mae_ci": [
+          18799.42,
+          21746.94
+        ],
+        "rmse_ci": [
+          25194.97,
+          29117.32
+        ],
+        "r2_ci": [
+          0.9303,
+          0.9488
+        ]
+      }
+    },
+    "cv_5fold": {
+      "MAE_mean": 21958.12,
+      "MAE_std": 1618.37,
+      "RMSE_mean": 28912.29,
+      "RMSE_std": 1897.05,
+      "R2_mean": 0.9282,
+      "R2_std": 0.0066
+    },
+    "stat_test_vs_naive": {
+      "mean_abs_err_diff_RWF": 463.18,
+      "paired_t_stat": 1.9203,
+      "paired_t_pvalue": 0.05529144423964622,
+      "wilcoxon_stat": 83675.0,
+      "wilcoxon_pvalue": 0.12744204348311713
+    },
+    "standardized_coefficients": {
+      "month_index": -245.17,
+      "income": 5186.74,
+      "total_expenses": 99139.56,
+      "loan_repayment": 763.1,
+      "savings": 1974.19
+    },
+    "raw_coefficients": {
+      "month_index": -47.256856,
+      "income": 0.035151,
+      "total_expenses": 0.913048,
+      "loan_repayment": 0.043167,
+      "savings": 0.039796
+    },
+    "intercept": 263063.7
+  },
+  "clustering": {
+    "n_records": 2400,
+    "n_features": 11,
+    "k_scan": [
+      {
+        "k": 1,
+        "inertia": 26400.0
+      },
+      {
+        "k": 2,
+        "inertia": 23049.76,
+        "silhouette": 0.1232,
+        "calinski_harabasz": 348.55,
+        "davies_bouldin": 2.5537
+      },
+      {
+        "k": 3,
+        "inertia": 21291.59,
+        "silhouette": 0.1112,
+        "calinski_harabasz": 287.56,
+        "davies_bouldin": 2.3809
+      },
+      {
+        "k": 4,
+        "inertia": 19697.21,
+        "silhouette": 0.1211,
+        "calinski_harabasz": 271.78,
+        "davies_bouldin": 2.1273
+      },
+      {
+        "k": 5,
+        "inertia": 18211.36,
+        "silhouette": 0.1394,
+        "calinski_harabasz": 269.22,
+        "davies_bouldin": 1.9806
+      },
+      {
+        "k": 6,
+        "inertia": 17040.66,
+        "silhouette": 0.1539,
+        "calinski_harabasz": 262.97,
+        "davies_bouldin": 1.7696
+      },
+      {
+        "k": 7,
+        "inertia": 16166.55,
+        "silhouette": 0.1528,
+        "calinski_harabasz": 252.46,
+        "davies_bouldin": 1.7433
+      },
+      {
+        "k": 8,
+        "inertia": 15362.13,
+        "silhouette": 0.159,
+        "calinski_harabasz": 245.53,
+        "davies_bouldin": 1.7741
+      },
+      {
+        "k": 9,
+        "inertia": 14654.65,
+        "silhouette": 0.1648,
+        "calinski_harabasz": 239.54,
+        "davies_bouldin": 1.7182
+      },
+      {
+        "k": 10,
+        "inertia": 14041.28,
+        "silhouette": 0.1638,
+        "calinski_harabasz": 233.73,
+        "davies_bouldin": 1.7043
+      }
+    ],
+    "cluster_counts": {
+      "0": 889,
+      "1": 640,
+      "2": 871
+    },
+    "cluster_means": {
+      "0": {
+        "income": 417463.2283,
+        "total_expenses": 310918.342,
+        "savings": 49689.9708,
+        "loan_repayment": 27227.5062,
+        "expense_to_income_ratio": 0.7404,
+        "savings_rate": 0.1217,
+        "loan_repayment_ratio": 0.0651
+      },
+      "1": {
+        "income": 356948.1328,
+        "total_expenses": 252776.8062,
+        "savings": 51579.2109,
+        "loan_repayment": 22181.9922,
+        "expense_to_income_ratio": 0.707,
+        "savings_rate": 0.1451,
+        "loan_repayment_ratio": 0.0619
+      },
+      "2": {
+        "income": 423015.2388,
+        "total_expenses": 225253.5821,
+        "savings": 116680.3238,
+        "loan_repayment": 22797.3134,
+        "expense_to_income_ratio": 0.5368,
+        "savings_rate": 0.2746,
+        "loan_repayment_ratio": 0.0532
+      }
+    }
+  },
+  "inference_benchmark": {
+    "model_load_ms": 4.44,
+    "inference_mean_ms": 4.86,
+    "inference_p95_ms": 6.2
+  }
+}

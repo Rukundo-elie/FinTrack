@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Financial Reports — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Monthly Financial Reports</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Aggregated monthly performance across income, expenses, savings, and loan repayments.</p>
+  </div>
+  <a href="{% url 'finance:reports_export' %}" class="btn btn-primary">Download CSV Report</a>
+</div>
+
+<section class="grid grid-4" style="margin-bottom:1.25rem;">
+  <div class="card card-accent-blue">
+    <div class="kpi-label">Total Income</div>
+    <div class="kpi-value">{{ totals.income|floatformat:0 }} {{ profile.currency }}</div>
+  </div>
+  <div class="card card-accent-amber">
+    <div class="kpi-label">Total Expenses</div>
+    <div class="kpi-value">{{ totals.expenses|floatformat:0 }} {{ profile.currency }}</div>
+  </div>
+  <div class="card card-accent-teal">
+    <div class="kpi-label">Total Savings</div>
+    <div class="kpi-value">{{ totals.savings|floatformat:0 }} {{ profile.currency }}</div>
+  </div>
+  <div class="card card-accent-navy">
+    <div class="kpi-label">Total Loan Repayments</div>
+    <div class="kpi-value">{{ totals.loans|floatformat:0 }} {{ profile.currency }}</div>
+  </div>
+</section>
+
+<div class="card" style="overflow-x:auto;">
+  <h3 style="margin-top:0;color:var(--navy);">Chronological Monthly Breakdown</h3>
+  {% if summaries %}
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th style="text-align:right;">Income</th>
+          <th style="text-align:right;">Expenses</th>
+          <th style="text-align:right;">Loan Repay.</th>
+          <th style="text-align:right;">Savings</th>
+          <th style="text-align:right;">Net Balance</th>
+          <th style="text-align:right;">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in summaries %}
+          <tr>
+            <td><strong>{{ m.label }}</strong></td>
+            <td style="text-align:right;">{{ m.income|floatformat:0 }}</td>
+            <td style="text-align:right;">{{ m.total_expenses|floatformat:0 }}</td>
+            <td style="text-align:right;">{{ m.loan_repayment|floatformat:0 }}</td>
+            <td style="text-align:right;">{{ m.savings|floatformat:0 }}</td>
+            <td style="text-align:right;font-weight:600;">{{ m.net_balance|floatformat:0 }}</td>
+            <td style="text-align:right;">
+              <a href="{% url 'finance:dashboard' %}?month={{ m.ym }}" class="btn btn-outline btn-sm">Inspect</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted);">No monthly activity available yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

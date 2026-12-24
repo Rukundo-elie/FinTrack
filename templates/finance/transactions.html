@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Transactions — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transactions</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Add, filter, edit, and review income and expense records.</p>
+  </div>
+  <a href="{% url 'finance:reports_export' %}" class="btn btn-outline">Export Monthly CSV</a>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="card card-accent-blue">
+    <h3 style="margin-top:0;color:var(--navy);">Record New Transaction</h3>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save Transaction</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--navy);">Filter &amp; Summary</h3>
+    <form method="get" class="form-grid">
+      <div class="form-row">
+        <div>
+          <label for="f_type">Type</label>
+          <select id="f_type" name="type">
+            <option value="">All Types</option>
+            <option value="INCOME" {% if filter_type == 'INCOME' %}selected{% endif %}>Income</option>
+            <option value="EXPENSE" {% if filter_type == 'EXPENSE' %}selected{% endif %}>Expense</option>
+          </select>
+        </div>
+        <div>
+          <label for="f_cat">Category</label>
+          <select id="f_cat" name="category">
+            <option value="">All Categories</option>
+            {% for key, label in all_categories %}
+              <option value="{{ key }}" {% if filter_category == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="f_month">Month</label>
+          <input id="f_month" type="month" name="month" value="{{ filter_month }}">
+        </div>
+        <div>
+          <label for="f_q">Search Note</label>
+          <input id="f_q" type="text" name="q" value="{{ filter_q }}" placeholder="Description keyword">
+        </div>
+      </div>
+      <div style="display:flex;gap:0.6rem;">
+        <button type="submit" class="btn btn-navy">Apply Filters</button>
+        <a href="{% url 'finance:transactions' %}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    <div class="grid grid-2" style="margin-top:1rem;">
+      <div style="background:#ecfdf5;padding:0.75rem;border-radius:10px;">
+        <div class="kpi-label">Filtered Income</div>
+        <strong style="font-size:1.15rem;color:#065f46;">{{ total_income|floatformat:0 }} {{ profile.currency }}</strong>
+      </div>
+      <div style="background:#fffbeb;padding:0.75rem;border-radius:10px;">
+        <div class="kpi-label">Filtered Expenses</div>
+        <strong style="font-size:1.15rem;color:#92400e;">{{ total_expense|floatformat:0 }} {{ profile.currency }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.25rem;overflow-x:auto;">
+  <h3 style="margin-top:0;color:var(--navy);">Transaction History ({{ transactions|length }})</h3>
+  {% if transactions %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th style="text-align:right;">Amount ({{ profile.currency }})</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td>{{ tx.date }}</td>
+            <td>
+              <span class="badge {% if tx.transaction_type == 'INCOME' %}badge-teal{% else %}badge-amber{% endif %}">
+                {{ tx.get_transaction_type_display }}
+              </span>
+            </td>
+            <td>{{ tx.get_category_display }}</td>
+            <td>{{ tx.description|default:"—" }}</td>
+            <td style="text-align:right;font-weight:600;">{{ tx.amount|floatformat:0 }}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <a href="{% url 'finance:transaction_edit' tx.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="post" action="{% url 'finance:transaction_delete' tx.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted);">No matching transactions found.</p>
+  {% endif %}
+</div>
+{% endblock %}

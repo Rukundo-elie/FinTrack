@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Savings &amp; Loans — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Savings Goals &amp; Loans</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Track savings targets, contributions, and loan repayments.</p>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <!-- Savings Column -->
+  <div class="grid">
+    <div class="card card-accent-teal">
+      <h3 style="margin-top:0;color:var(--navy);">New Savings Goal</h3>
+      <form method="post" class="form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_goal">
+        {% for field in goal_form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-teal">Add Savings Goal</button>
+      </form>
+    </div>
+
+    {% for goal in goals %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <h4 style="margin:0;color:var(--navy);">{{ goal.title }}</h4>
+          <form method="post" action="{% url 'finance:savings_delete' goal.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </div>
+        <p style="margin:0.4rem 0;font-size:0.9rem;color:var(--muted);">
+          Saved <strong>{{ goal.current_amount|floatformat:0 }}</strong> of <strong>{{ goal.target_amount|floatformat:0 }} {{ profile.currency }}</strong>
+          ({{ goal.progress_percent }}%)
+          {% if goal.target_date %} &middot; Target: {{ goal.target_date }}{% endif %}
+        </p>
+        <div class="progress-track"><div class="progress-fill" style="width:{{ goal.progress_percent }}%;"></div></div>
+
+        <form method="post" action="{% url 'finance:savings_contribute' goal.pk %}" class="form-row" style="margin-top:0.8rem;align-items:end;">
+          {% csrf_token %}
+          <div>
+            <label>Add Deposit ({{ profile.currency }})</label>
+            <input type="number" step="0.01" min="0.01" name="amount" required placeholder="e.g. 50000">
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="date" name="date" required value="{% now 'Y-m-d' %}">
+          </div>
+          <button type="submit" class="btn btn-teal btn-sm">Record Deposit</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="card"><p style="color:var(--muted);margin:0;">No savings goals created yet.</p></div>
+    {% endfor %}
+  </div>
+
+  <!-- Loans Column -->
+  <div class="grid">
+    <div class="card card-accent-amber">
+      <h3 style="margin-top:0;color:var(--navy);">New Loan Record</h3>
+      <form method="post" class="form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_loan">
+        {% for field in loan_form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-navy">Add Loan</button>
+      </form>
+    </div>
+
+    {% for loan in loans %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <div>
+            <h4 style="margin:0;color:var(--navy);">{{ loan.title }}</h4>
+            <span style="font-size:0.84rem;color:var(--muted);">{{ loan.lender|default:"Personal Loan" }}</span>
+          </div>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <span class="badge {% if loan.status == 'PAID_OFF' %}badge-teal{% else %}badge-amber{% endif %}">
+              {{ loan.get_status_display }}
+            </span>
+            <form method="post" action="{% url 'finance:loan_delete' loan.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+        <p style="margin:0.5rem 0;font-size:0.9rem;color:var(--muted);">
+          Remaining: <strong>{{ loan.remaining_balance|floatformat:0 }}</strong> of {{ loan.total_amount|floatformat:0 }} {{ profile.currency }}
+          ({{ loan.progress_percent }}% repaid)
+        </p>
+        <div class="progress-track"><div class="progress-fill" style="width:{{ loan.progress_percent }}%;background:var(--blue);"></div></div>
+
+        {% if loan.status == 'ACTIVE' %}
+          <form method="post" action="{% url 'finance:loan_repay' loan.pk %}" class="form-row" style="margin-top:0.8rem;align-items:end;">
+            {% csrf_token %}
+            <div>
+              <label>Repayment ({{ profile.currency }})</label>
+              <input type="number" step="0.01" min="0.01" name="amount" required value="{{ loan.monthly_payment|floatformat:0 }}">
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date" name="date" required value="{% now 'Y-m-d' %}">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Record Payment</button>
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="card"><p style="color:var(--muted);margin:0;">No loan records added yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

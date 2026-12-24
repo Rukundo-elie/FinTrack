@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Profile &amp; Budgeting Rules — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Profile &amp; User-Defined Budgeting Rules</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Customize your account details and thresholds used by the recommendation engine.</p>
+  </div>
+</div>
+
+<div style="max-width:680px;">
+  <div class="card card-accent-blue">
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <h3 style="margin:0;color:var(--navy);">Account Information</h3>
+      <div class="form-row">
+        {% for field in account_form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:0.5rem 0;">
+      <h3 style="margin:0;color:var(--navy);">Budgeting Rule Thresholds</h3>
+      <div class="form-row">
+        {% for field in profile_form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small style="color:var(--muted);display:block;">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

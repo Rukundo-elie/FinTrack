@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}ML Predictions &amp; Patterns — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">ML Expense Prediction &amp; Spending Patterns</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Scikit-learn Linear Regression forecast and K-Means clustering applied to your records.</p>
+  </div>
+  {% if summaries %}
+    <form method="get">
+      <select name="month" onchange="this.form.submit()" aria-label="Select month">
+        {% for m in summaries %}
+          <option value="{{ m.ym }}" {% if m.ym == active_month.ym %}selected{% endif %}>{{ m.label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  {% endif %}
+</div>
+
+<section class="grid grid-2" style="margin-bottom:1.25rem;align-items:start;">
+  <div class="card card-accent-blue">
+    <h3 style="margin-top:0;color:var(--navy);">Current Month ML Assessment ({{ active_month.label }})</h3>
+    {% if ml.has_activity %}
+      <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div style="background:#f8fafc;padding:0.9rem;border-radius:10px;">
+          <div class="kpi-label">Linear Regression Forecast</div>
+          <div class="kpi-value" style="font-size:1.4rem;">{{ ml.predicted_expenses|floatformat:0 }} {{ profile.currency }}</div>
+          <div class="kpi-note">Next-month estimated expenses</div>
+        </div>
+        <div style="background:#f8fafc;padding:0.9rem;border-radius:10px;">
+          <div class="kpi-label">Baseline (Current Month)</div>
+          <div class="kpi-value" style="font-size:1.4rem;">{{ ml.baseline_expenses|floatformat:0 }} {{ profile.currency }}</div>
+          <div class="kpi-note">Projected change: {% if ml.delta >= 0 %}+{% endif %}{{ ml.delta|floatformat:0 }} ({{ ml.delta_pct }}%)</div>
+        </div>
+      </div>
+
+      <p style="margin:0.5rem 0;">
+        <strong>Assigned Spending Cluster:</strong>
+        <span class="badge badge-{{ ml.cluster.badge_color }}">Cluster {{ ml.cluster.id }}: {{ ml.cluster.name }}</span>
+      </p>
+      <p style="color:var(--muted);font-size:0.92rem;">{{ ml.cluster.description }}</p>
+
+      <h4 style="margin:1rem 0 0.45rem;color:var(--navy);">Computed Financial Ratios</h4>
+      <table>
+        <tbody>
+          <tr><td>Expense-to-Income Ratio</td><td style="text-align:right;font-weight:600;">{{ ml.ratios.expense_to_income_ratio|floatformat:3 }}</td></tr>
+          <tr><td>Savings Rate</td><td style="text-align:right;font-weight:600;">{{ ml.ratios.savings_rate|floatformat:3 }}</td></tr>
+          <tr><td>Loan Repayment Ratio</td><td style="text-align:right;font-weight:600;">{{ ml.ratios.loan_repayment_ratio|floatformat:3 }}</td></tr>
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color:var(--muted);">No recorded transactions for this period yet. Use the What-If simulator on the right or add transactions first.</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-accent-teal">
+    <h3 style="margin-top:0;color:var(--navy);">Interactive What-If ML Simulator</h3>
+    <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Test how changes in income, spending, loans, or savings affect next-month expense predictions via <code>/api/predict/</code>.</p>
+    <form id="whatif-form" class="form-grid">
+      {% csrf_token %}
+      <div class="form-row">
+        <div>
+          <label for="w_month">Month Index</label>
+          <input id="w_month" type="number" name="month_index" min="1" value="{{ active_month.month_index|default:6 }}" required>
+        </div>
+        <div>
+          <label for="w_income">Monthly Income ({{ profile.currency }})</label>
+          <input id="w_income" type="number" name="income" min="0" step="100" value="{{ active_month.income|floatformat:0|default:450000 }}" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="w_exp">Current Expenses ({{ profile.currency }})</label>
+          <input id="w_exp" type="number" name="total_expenses" min="0" step="100" value="{{ active_month.total_expenses|floatformat:0|default:280000 }}" required>
+        </div>
+        <div>
+          <label for="w_loan">Loan Repayment ({{ profile.currency }})</label>
+          <input id="w_loan" type="number" name="loan_repayment" min="0" step="100" value="{{ active_month.loan_repayment|floatformat:0|default:35000 }}" required>
+        </div>
+      </div>
+      <div>
+        <label for="w_sav">Monthly Savings ({{ profile.currency }})</label>
+        <input id="w_sav" type="number" name="savings" min="0" step="100" value="{{ active_month.savings|floatformat:0|default:90000 }}" required>
+      </div>
+      <button type="submit" class="btn btn-teal">Run Forecast &amp; Cluster API</button>
+    </form>
+    <div id="whatif-result" style="margin-top:1rem;"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3 style="margin-top:0;color:var(--navy);">Reference K-Means Spending Clusters (FinTrack Dataset, N = 2,400 Records)</h3>
+  <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">Estimates support planning and budgeting awareness and are not guaranteed financial advice.</p>
+  <div class="grid grid-3">
+    {% for cp in cluster_profiles %}
+      <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:{% if ml.cluster and ml.cluster.id == cp.id %}#eff6ff{% else %}#ffffff{% endif %};">
+        <span class="badge badge-{{ cp.badge_color }}">Cluster {{ cp.id }}</span>
+        <h4 style="margin:0.5rem 0 0.35rem;color:var(--navy);">{{ cp.name }}</h4>
+        <p style="font-size:0.87rem;color:var(--muted);">{{ cp.description }}</p>
+        <div style="font-size:0.84rem;color:#334155;">
+          <div>Records: <strong>{{ cp.benchmark_records }}</strong></div>
+          <div>Avg Income: <strong>{{ cp.benchmark_income|floatformat:0 }} {{ profile.currency }}</strong></div>
+          <div>Avg Expenses: <strong>{{ cp.benchmark_expenses|floatformat:0 }} {{ profile.currency }}</strong></div>
+          <div>Avg Savings: <strong>{{ cp.benchmark_savings|floatformat:0 }} {{ profile.currency }}</strong></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — FinTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Financial Dashboard</h1>
+    <div class="accent-rule"></div>
+    <p class="page-subtitle">Active period: <strong>{{ active_month.label }}</strong> &middot; Currency: {{ profile.currency }}</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap;">
+    {% if summaries %}
+      <form method="get" style="display:flex;gap:0.45rem;align-items:center;">
+        <select name="month" onchange="this.form.submit()" aria-label="Select month">
+          {% for m in summaries %}
+            <option value="{{ m.ym }}" {% if m.ym == active_month.ym %}selected{% endif %}>{{ m.label }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    {% endif %}
+    <a href="{% url 'finance:transactions' %}" class="btn btn-primary">+ Add Transaction</a>
+  </div>
+</div>
+
+<section class="grid grid-4" style="margin-bottom:1.25rem;">
+  <div class="card card-accent-blue">
+    <div class="kpi-label">Monthly Income</div>
+    <div class="kpi-value">{{ active_month.income|floatformat:0 }} {{ profile.currency }}</div>
+    <div class="kpi-note">{{ active_month.transaction_count }} total records in {{ active_month.label }}</div>
+  </div>
+  <div class="card card-accent-amber">
+    <div class="kpi-label">Monthly Expenses</div>
+    <div class="kpi-value">{{ active_month.total_expenses|floatformat:0 }} {{ profile.currency }}</div>
+    <div class="kpi-note">
+      {% widthratio active_month.total_expenses active_month.income 100 as exp_pct %}
+      {% if active_month.income > 0 %}
+        {{ ml.ratios.expense_to_income_ratio|floatformat:2 }} expense/income ratio
+      {% else %}
+        No income recorded yet
+      {% endif %}
+    </div>
+  </div>
+  <div class="card card-accent-teal">
+    <div class="kpi-label">Monthly Savings</div>
+    <div class="kpi-value">{{ active_month.savings|floatformat:0 }} {{ profile.currency }}</div>
+    <div class="kpi-note">Total saved across goals: {{ total_saved|floatformat:0 }} {{ profile.currency }}</div>
+  </div>
+  <div class="card card-accent-navy">
+    <div class="kpi-label">Predicted Next Month</div>
+    <div class="kpi-value">
+      {% if ml.has_activity %}
+        {{ ml.predicted_expenses|floatformat:0 }} {{ profile.currency }}
+      {% else %}
+        &mdash;
+      {% endif %}
+    </div>
+    <div class="kpi-note">
+      {% if ml.has_activity %}
+        {% if ml.delta >= 0 %}+{% endif %}{{ ml.delta|floatformat:0 }} ({{ ml.delta_pct }}%) vs current month
+      {% else %}
+        Add transactions to generate forecast
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-bottom:1.25rem;">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--navy);">Monthly Income, Expenses &amp; Savings</h3>
+    <div id="monthly-trend-chart" class="chart-box"></div>
+    <script id="chart-months-data" type="application/json">{{ chart_months_json|safe }}</script>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--navy);">Expense Breakdown ({{ active_month.label }})</h3>
+    <div id="category-breakdown-chart"></div>
+    <script id="chart-categories-data" type="application/json">{{ chart_categories_json|safe }}</script>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-bottom:1.25rem;">
+  <div class="card card-accent-teal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+      <h3 style="margin:0;color:var(--navy);">Spending Pattern Cluster (K-Means)</h3>
+      <a href="{% url 'finance:predictions' %}" class="btn btn-outline btn-sm">Open ML Insights</a>
+    </div>
+    {% if ml.cluster %}
+      <p style="margin:0.75rem 0 0.35rem;">
+        <span class="badge badge-{{ ml.cluster.badge_color }}">Cluster {{ ml.cluster.id }}: {{ ml.cluster.name }}</span>
+      </p>
+      <p style="color:var(--muted);font-size:0.93rem;">{{ ml.cluster.description }}</p>
+      <div style="font-size:0.86rem;color:#475569;display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;background:#f8fafc;padding:0.75rem;border-radius:10px;">
+        <div><strong>Cluster Avg Income</strong><br>{{ ml.cluster.benchmark_income|floatformat:0 }}</div>
+        <div><strong>Cluster Avg Exp.</strong><br>{{ ml.cluster.benchmark_expenses|floatformat:0 }}</div>
+        <div><strong>Cluster Avg Sav.</strong><br>{{ ml.cluster.benchmark_savings|floatformat:0 }}</div>
+      </div>
+    {% else %}
+      <p style="color:var(--muted);">Record monthly income and expenses to assign your spending-pattern cluster.</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-accent-blue">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+      <h3 style="margin:0;color:var(--navy);">Rule-Based Budgeting Suggestions</h3>
+      <a href="{% url 'finance:profile' %}" class="btn btn-outline btn-sm">Edit Rules</a>
+    </div>
+    <div style="margin-top:0.8rem;">
+      {% for rec in ml.recommendations %}
+        <div class="alert alert-{{ rec.severity }}" style="margin-bottom:0.55rem;padding:0.65rem 0.85rem;">
+          <strong>{{ rec.title }}:</strong> {{ rec.message }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:var(--navy);">Recent Transactions</h3>
+      <a href="{% url 'finance:transactions' %}" style="font-size:0.88rem;">View all &rarr;</a>
+    </div>
+    {% if recent_transactions %}
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Category</th><th>Type</th><th style="text-align:right;">Amount</th></tr>
+        </thead>
+        <tbody>
+          {% for tx in recent_transactions %}
+            <tr>
+              <td>{{ tx.date }}</td>
+              <td>{{ tx.get_category_display }}</td>
+              <td>
+                <span class="badge {% if tx.transaction_type == 'INCOME' %}badge-teal{% else %}badge-amber{% endif %}">
+                  {{ tx.get_transaction_type_display }}
+                </span>
+              </td>
+              <td style="text-align:right;font-weight:600;">{{ tx.amount|floatformat:0 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color:var(--muted);">No transactions recorded yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:var(--navy);">Savings Goals &amp; Active Loans</h3>
+      <a href="{% url 'finance:savings_loans' %}" style="font-size:0.88rem;">Manage &rarr;</a>
+    </div>
+    {% for g in savings_goals %}
+      <div style="margin-top:0.85rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <strong>{{ g.title }}</strong>
+          <span>{{ g.current_amount|floatformat:0 }} / {{ g.target_amount|floatformat:0 }} ({{ g.progress_percent }}%)</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:{{ g.progress_percent }}%;"></div></div>
+      </div>
+    {% empty %}
+      <p style="color:var(--muted);">No savings goals yet.</p>
+    {% endfor %}
+
+    {% if active_loans %}
+      <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+      {% for loan in active_loans %}
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:0.4rem;">
+          <span><strong>{{ loan.title }}</strong> ({{ loan.lender|default:"Loan" }})</span>
+          <span>Remaining: <strong>{{ loan.remaining_balance|floatformat:0 }} {{ profile.currency }}</strong></span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
